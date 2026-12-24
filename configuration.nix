@@ -24,11 +24,19 @@
 
   networking.hostName = host;
   networking.networkmanager.enable = true;
+  networking.networkmanager.plugins = with pkgs; [
+    networkmanager-openconnect
+  ];
 
   time.timeZone = "America/New_York";
   services = {
     openssh.enable = true;
     displayManager.ly.enable = true;
+    dbus.enable = true;
+    usbmuxd = {
+      enable = true;
+      package = pkgs.usbmuxd2;
+    };
     xserver = {
       enable = true;
       autoRepeatDelay = 200;
@@ -40,6 +48,10 @@
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
+    };
+    tailscale = {
+      enable = true;
+      useRoutingFeatures = "both";
     };
     tlp = {
       enable = true;
@@ -100,6 +112,11 @@
       man
       man-pages
       man-pages-posix
+      openconnect
+      networkmanagerapplet
+      networkmanager-openconnect
+      libimobiledevice
+      ifuse
     ];
 
     variables = {
