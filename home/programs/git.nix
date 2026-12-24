@@ -6,10 +6,15 @@
         name = "Noodl3r";
         email = "echelon.r6s@gmail.com";
       };
-      init.defaultBranch = "main";
-      push = {
-        autoSetupRemote = true;
+      sendemail = {
+        smtpServer = "smtp.gmail.com";
+        smtpServerPort = 587;
+        smtpEncryption = "tls";
+        smtpUpser = "echelon.r6s@gmail.com";
       };
+      github.user = "Noodl3r";
+      init.defaultBranch = "main";
+      push.autoSetupRemote = true;
       pull.rebase = true;
     };
   };
