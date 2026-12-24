@@ -1,3 +1,6 @@
+(package! rainbow-delimiters)
+(package! forge)
+
 (package! haki-theme
   :recipe(:host github
           :repo "idlip/haki"))
@@ -26,3 +29,7 @@
   :recipe(:host github
           :repo "Meskour/vulkanite-theme-emacs")
   :pin "4b9856eadee5d4b466ac2b79c48c9df4a05bfba0")
+
+(package! typst-overlay
+  :recipe (:host github
+           :repo "hesampakdaman/typst-overlay"))

@@ -48,6 +48,7 @@
 (add-hook 'text-mode-hook #'visual-line-mode)
 (add-hook 'text-mode-hook #'flyspell-mode)
 (add-hook 'prog-mode-hook #'visual-line-mode)
+(add-hook 'lisp-interaction-mode-hook #'visual-line-mode)
 
 ;; cursor positons between sessions / other similar stuff
 (save-place-mode 1)
@@ -60,9 +61,9 @@
 ;; Whitespace :
 (add-hook 'before-save-hook #'delete-trailing-whitespace)
 ;; Fixing the stupid i3 problem
-(add-hook 'window-size-change-functions
-          (lambda (frame)
-            (redraw-frame frame)))
+;; (add-hook 'window-size-change-functions
+;;           (lambda (frame)
+;;             (redraw-frame frame)))
 
 ;; Window stuff.
 (winner-mode 1)
@@ -70,7 +71,16 @@
   (setq evil-split-window-below t
         evil-vsplit-window-right t))
 
-;; The leader save I'm used to from vim
+;; (after! evil-snipe
+;;   (add-to-list 'evil-snipe-disabled-modes 'magit-status-mode)
+;;   (add-to-list 'evil-snipe-disabled-modes 'magit-diff-mode))
+
+;; Thing for s/S
+(after! evil-snipe
+  (evil-define-key* '(normal motion) evil-snipe-mode-map
+    "s" nil
+    "S" nil))
+
 (map! :leader "W" #'save-buffer)
 
 ;; Deleting windows
@@ -87,11 +97,12 @@
 ;; Patching for gcc etc.
 (after! eglot
   (setq eglot-send-changes-idle-time 0.5)
+
   (add-to-list 'eglot-server-programs
                '((c-mode c-ts-mode c++-mode c++-ts-mode)
                  . ("clangd"
-                    "--query-driver=/nix/store/*-clang-wrapper-*/bin/clang,
-           /nix/store/*-gcc-wrapper-*/bin/gcc,/nix/store/*-gcc-wrapper-*/bin/g++"))))
+                    "--background-index"
+                    "--query-driver=/nix/store/*-gcc-wrapper-*/bin/gcc,/nix/store/*-gcc-wrapper-*/bin/g++,/nix/store/*-clang-wrapper-*/bin/clang,/nix/store/*-clang-wrapper-*/bin/clang++"))))
 
 ;; Patching for java stupidity
 (after! eglot
@@ -155,13 +166,19 @@ Runs in the file's own directory, so imports relative to it resolve."
       :desc "typst watch"       "c" #'+typst/watch
       :desc "pdf split preview" "r" #'+typst/preview)
 
+(use-package! typst-overlay
+  :hook (org-mode . typst-overlay-mode)
+  :custom
+  (typst-overlay-scale 1.0)
+  (typst-overlay-idle-refresh-delay 0.25))
+
 ;; Lsp speed up thing
 (setq read-process-output-max (* 1024 1024))
 
 ;; Company config
 (after! company
-  (setq company-idle-delay 0.2
-        company-minimum-prefix-length 1
+  (setq company-idle-delay 0.3
+        company-minimum-prefix-length 2
         company-tooltip-limit 5
         company-selection-wrap-around t))
 
@@ -174,7 +191,7 @@ Runs in the file's own directory, so imports relative to it resolve."
         projectile-project-root-files nil
         projectile-project-root-files-top-down-recurring nil
         projectile-project-root-functions '(projectile-root-local projectile-root-bottom-up)
-        projectil-e-warn-on-prefixless-dirconfig-lines nil))
+        projectile-warn-on-prefixless-dirconfig-lines nil))
 
 ;; pdf-tools
 (after! pdf-tools
@@ -203,6 +220,9 @@ Runs in the file's own directory, so imports relative to it resolve."
 ;; Magit stuff
 (setq magit-prefer-remote-upstream t)
 (setq forge-topic-list-limit '(30 . 6))
+(use-package! forge
+  :after magit)
+(setq auth-sources '("~/.authinfo"))
 
 ;; Fixing vterm stuff
 (after! vterm
@@ -223,3 +243,8 @@ Runs in the file's own directory, so imports relative to it resolve."
    doom-modeline-check t
    doom-modeline-lsp t))
 (remove-hook 'doom-modeline-mode-hook #'size-indication-mode)
+
+
+;; Rainbow!
+(use-package! rainbow-delimiters
+  :hook (prog-mode . rainbow-delimiters-mode))
