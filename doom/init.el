@@ -53,6 +53,7 @@
        magit
        pdf
        (lsp +eglot)
+       (llm +)
 
 
        :config
