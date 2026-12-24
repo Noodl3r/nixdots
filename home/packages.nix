@@ -36,12 +36,12 @@
     ispell
     nixd
     nixfmt
+    usbutils
 
     # Unfree trash
     discord
     spotify
     google-chrome
     zoom
-
   ];
 }
