@@ -17,9 +17,8 @@
     shellAliases = {
       btw = "echo I use nixos btw";
       v = "nvim";
-      rebuild-mini = "sudo nixos-rebuild switch --flake ~/dotfiles#minivac --no-reexec";
-      rebuild-multi = "sudo nixos-rebuild switch --flake ~/dotfiles#multivac --no-reexec";
-      check = "nix flake check ~/dotfiles";
+      rebuild = "sudo nixos-rebuild switch --flake ~/dotfiles --impure --no-reexec";
+      check = "nix flake check ~/dotfiles --impure";
       lg = "lazygit";
       dl = "cd ~/Downloads && ls -hatrs";
       p = "direnv exec . pi";

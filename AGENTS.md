@@ -5,7 +5,7 @@ home-manager, and `nvf` (Neovim). `pi` is installed via the `pi` flake input.
 
 ## Layout
 - `flake.nix` -- inputs and `mkHost`; builds `nixosConfigurations.multivac` and `.minivac`.
-- `configuration.nix` -- system config; imports `hardware/<host>.nix` and `modules/nvf.nix`.
+- `configuration.nix` -- system config; imports the machine-local `/etc/nixos/hardware-configuration.nix` and `modules/nvf.nix`. Hardware configuration is not stored in this repo.
 - `home.nix` -- home-manager entry point; imports `home/*.nix` and `home/programs/*.nix`.
 - `home/files.nix` -- symlinks `scripts/` to `~/.local/bin` and `config/` to `~/.config` / `~/.vim`.
 - `modules/` -- Neovim (`nvf.nix`, `keymaps.nix`, `plugins.nix`, `snippets.nix`, `lua/`).
@@ -14,8 +14,8 @@ home-manager, and `nvf` (Neovim). `pi` is installed via the `pi` flake input.
 - `config/` -- static app configs symlinked by home-manager.
 
 ## Commands
-- Rebuild: `rebuild-mini` (minivac) or `rebuild-multi` (multivac) -- fish aliases in `home/programs/fish.nix`.
-- Check: `nix flake check ~/dotfiles`.
+- Rebuild: `rebuild` -- fish alias in `home/programs/fish.nix`; uses the current hostname to select the flake output.
+- Check: `nix flake check ~/dotfiles --impure`.
 - Format Nix: `nixfmt <file>`; files should be nixfmt-clean.
 - Validate shell scripts: `bash -n scripts/<name>`.
 - Do not run `nixos-rebuild` unless the user asks; it needs sudo.

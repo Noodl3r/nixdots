@@ -7,7 +7,7 @@
 }:
 {
   imports = [
-    ./hardware/${host}.nix
+    /etc/nixos/hardware-configuration.nix
     ./modules/nvf.nix
   ];
   boot = {
