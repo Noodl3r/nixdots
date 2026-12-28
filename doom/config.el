@@ -2,6 +2,10 @@
       (font-spec :family "Iosevka Comfy" :size 24 :weight 'medium)
       doom-symbol-font (font-spec :family "Symbols Nerd Font Mono" :size 24))
 
+;; Keep internal shell commands POSIX; use fish only for interactive terminals.
+(setq shell-file-name (or (executable-find "bash") shell-file-name)
+      explicit-shell-file-name (or (executable-find "fish") explicit-shell-file-name))
+
 ;; Setup stuff
 (require 'server)
 (unless (server-running-p)
@@ -46,9 +50,14 @@
 
 ;; I like line wrapping :(
 (add-hook 'text-mode-hook #'visual-line-mode)
-(add-hook 'text-mode-hook #'flyspell-mode)
 (add-hook 'prog-mode-hook #'visual-line-mode)
 (add-hook 'lisp-interaction-mode-hook #'visual-line-mode)
+
+;; Don't block saves formatting very large files.
+(defun +format--inhibit-large-buffers-h ()
+  "Skip format-on-save in buffers larger than 500 KiB."
+  (> (buffer-size) 500000))
+(add-hook 'apheleia-inhibit-functions #'+format--inhibit-large-buffers-h)
 
 ;; cursor positons between sessions / other similar stuff
 (save-place-mode 1)
@@ -76,6 +85,9 @@
 
 (map! :leader "W" #'save-buffer)
 
+;; Terminal-style paste from the system clipboard (works in the minibuffer too).
+(map! :g "C-S-v" #'clipboard-yank)
+
 ;; Deleting windows
 (map! :leader
       "w x" #'delete-window
@@ -85,7 +97,7 @@
 ;; The arrow thing I enjoy
 (map! :nvi "<down>" #'evil-next-visual-line
       :nvi "<up>"   #'evil-previous-visual-line)
-(map! :ni "C-l"  #'flyspell-auto-correct-previous-word)
+(map! :ni "C-l"  #'spell-fu-goto-previous-error)
 
 ;; Patching for gcc etc.
 (after! eglot
@@ -219,8 +231,46 @@ Runs in the file's own directory, so imports relative to it resolve."
 
 ;; Fixing vterm stuff
 (after! vterm
-  (setq vterm-keymap-exceptions
+  (setq vterm-shell (or (executable-find "fish") vterm-shell)
+        vterm-keymap-exceptions
         '("C-c" "C-x" "C-u" "C-g" "C-l")))
+
+;; Pi coding agent in a project-root vterm.
+(defun +pi--display-buffer (buf)
+  "Show BUF in a clean, equal-width vertical split on the right."
+  (let ((win (get-buffer-window buf)))
+    (unless win
+      (delete-other-windows)
+      (setq win (split-window-right))
+      (set-window-buffer win buf)
+      (balance-windows))
+    (select-window win)))
+
+(defun +pi/open (&optional arg)
+  "Open or create a pi session in a vterm at the project root.
+With prefix ARG, start a fresh session."
+  (interactive "P")
+  (require 'vterm)
+  (let* ((root (or (doom-project-root) default-directory))
+         (pi (or (executable-find "pi") "pi"))
+         (command (if (executable-find "direnv")
+                       (format "direnv exec . %s" (shell-quote-argument pi))
+                     (shell-quote-argument pi)))
+         (buf (and (not arg) (get-buffer "*pi*"))))
+    (unless (and buf (vterm-check-proc buf))
+      (when buf (kill-buffer buf))
+      (setq buf (generate-new-buffer "*pi*"))
+      (with-current-buffer buf
+        (setq default-directory root)
+        (let ((old-vterm-shell vterm-shell))
+          (setq vterm-shell command)
+          (unwind-protect
+              (vterm-mode)
+            (setq vterm-shell old-vterm-shell)))))
+    (+pi--display-buffer buf)))
+
+(map! :leader
+      :desc "pi coding agent" "o i" #'+pi/open)
 
 
 ;; Mode line config
@@ -239,5 +289,10 @@ Runs in the file's own directory, so imports relative to it resolve."
 
 
 ;; Rainbow!
+(defun +rainbow-delimiters-maybe-h ()
+  "Enable rainbow-delimiters only in buffers under 200 KiB."
+  (when (< (buffer-size) 200000)
+    (rainbow-delimiters-mode 1)))
+
 (use-package! rainbow-delimiters
-  :hook (prog-mode . rainbow-delimiters-mode))
+  :hook (prog-mode . +rainbow-delimiters-maybe-h))

@@ -26,8 +26,7 @@
 
        :checkers
        syntax
-       (spell +flyspell)
-       grammar
+       spell
 
        :term
        vterm
@@ -50,6 +49,7 @@
 
        :tools
        direnv
+       tree-sitter
        magit
        pdf
        (lsp +eglot)

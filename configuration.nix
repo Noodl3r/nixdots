@@ -130,6 +130,7 @@
     corefonts
     iosevka-comfy.comfy
     nerd-fonts.symbols-only
+    symbola
   ];
 
   hardware = {

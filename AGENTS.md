@@ -20,6 +20,13 @@ home-manager, and `nvf` (Neovim). `pi` is installed via the `pi` flake input.
 - Validate shell scripts: `bash -n scripts/<name>`.
 - Do not run `nixos-rebuild` unless the user asks; it needs sudo.
 
+## Editors
+- Neovim (`modules/nvf.nix`) is the fast terminal-first editor; keep it lightweight.
+- Doom Emacs (`doom/`) is kept for Magit/Forge, Org, mu4e, PDF, Lean, and `compile`/`recompile`.
+- Prefer optimizing Doom (daemon, module trimming, profiling) over porting Magit/Org/mu4e into Neovim.
+- In Doom, `SPC o i` runs `+pi/open`: a project-root vterm running `pi` (via `direnv` when available) in an equal right-hand vertical split.
+- Doom uses `bash` for internal shell commands and `fish` for interactive/vterm shells.
+
 ## Editing notes
 - Prefer the matching home-manager module (`home/programs/<name>.nix`) over raw files in `config/`.
 - Avoid reading `flake.lock`, `doom/logo.png`, and `config/firefox/userChrome.css` unless the task needs them (large/generated/binary).
