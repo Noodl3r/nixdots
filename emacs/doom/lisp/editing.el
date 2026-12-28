@@ -62,7 +62,48 @@
 
 (map! :nvi "<down>" #'+my/arrow-down
       :nvi "<up>"   #'+my/arrow-up)
-(map! :ni "C-l"  #'spell-fu-goto-previous-error)
+
+(defun +my/spell-fu--suggestions (word)
+  "Return spelling suggestions for WORD, or nil if none are available."
+  (require 'ispell)
+  (ispell-set-spellchecker-params)
+  (ispell-accept-buffer-local-defs)
+  (unless (process-live-p ispell-process)
+    (ispell-init-process))
+  ;; Reset any stale output from earlier lookups before running WORD.
+  (let ((ispell-filter nil)
+        (ispell-filter-continue nil))
+    (let ((poss (ispell--run-on-word word)))
+      (when (listp poss)
+        (append (nth 2 poss) (nth 3 poss))))))
+
+(defun +my/spell-fu-autocorrect-previous-error ()
+  "Jump to the previous spelling error, autocorrect it, and return point."
+  (interactive)
+  (let ((origin (point-marker)))
+    (unwind-protect
+        (when (spell-fu-goto-previous-error)
+          (let* ((start (point))
+                 (word (spell-fu--word-at-point))
+                 (end (and word (+ start (length word))))
+                 (suggestions (and word (+my/spell-fu--suggestions word)))
+                 (replacement (car suggestions)))
+            (cond
+             ((null word)
+              (message "Spell-fu: no word at point"))
+             ((null suggestions)
+              (message "No spelling suggestions for %S" word))
+             ((string= replacement word)
+              (message "No correction found for %S" word))
+             (t
+              (goto-char start)
+              (delete-region start end)
+              (insert replacement)
+              (message "Corrected %s -> %s" word replacement)))))
+      (goto-char origin)
+      (set-marker origin nil))))
+
+(map! :ni "C-l"  #'+my/spell-fu-autocorrect-previous-error)
 
 ;; Getting emacs to just close
 (setq confirm-kill-emacs nil)
