@@ -3,11 +3,11 @@
     "doomdir": {
       "flake": false,
       "locked": {
-        "path": "./doom",
+        "path": "./emacs/doom",
         "type": "path"
       },
       "original": {
-        "path": "./doom",
+        "path": "./emacs/doom",
         "type": "path"
       },
       "parent": []

@@ -1,17 +1,9 @@
-{
-  pkgs,
-  nix-doom-emacs-unstraightened,
-  ...
-}:
+{ nix-doom-emacs-unstraightened, ... }:
 {
   imports = [
-    nix-doom-emacs-unstraightened.homeModule
+    (import ../../emacs/module.nix {
+      inherit nix-doom-emacs-unstraightened;
+      doomDir = ../../emacs/doom;
+    })
   ];
-  programs.doom-emacs = {
-    enable = true;
-    emacs = pkgs.emacs-gtk;
-    extraPackages = epkgs: [
-      epkgs.treesit-grammars.with-all-grammars
-    ];
-  };
 }

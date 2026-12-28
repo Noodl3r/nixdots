@@ -28,3 +28,7 @@
 (package! typst-overlay
   :recipe (:host github
            :repo "hesampakdaman/typst-overlay"))
+
+(package! ef-themes
+  :recipe (:host github
+           :repo "protesilaos/ef-themes"))

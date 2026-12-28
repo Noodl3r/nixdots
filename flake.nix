@@ -9,7 +9,7 @@
     nix-doom-emacs-unstraightened = {
       url = "github:marienz/nix-doom-emacs-unstraightened";
       inputs = {
-        doomdir.url = "./doom";
+        doomdir.url = "./emacs/doom";
         nixpkgs.follows = "nixpkgs";
       };
     };
@@ -66,6 +66,14 @@
         };
     in
     {
+      homeModules = {
+        emacs = import ./emacs/module.nix {
+          inherit nix-doom-emacs-unstraightened;
+          doomDir = ./emacs/doom;
+        };
+      };
+      homeManagerModules = self.homeModules;
+
       nixosConfigurations = {
         multivac = mkHost "multivac";
         minivac = mkHost "minivac";
