@@ -24,7 +24,7 @@ home-manager, and `nvf` (Neovim). `pi` is installed via the `pi` flake input.
 - Neovim (`modules/nvf.nix`) is the fast terminal-first editor; keep it lightweight.
 - Doom Emacs (`doom/`) is kept for Magit/Forge, Org, mu4e, PDF, Lean, and `compile`/`recompile`.
 - Prefer optimizing Doom (daemon, module trimming, profiling) over porting Magit/Org/mu4e into Neovim.
-- In Doom, `SPC o i` runs `+pi/open`: a project-root vterm running `pi` (via `direnv` when available) in an equal right-hand vertical split.
+- In Doom, `SPC o i` runs `+pi/toggle`, which starts or toggles the current project's `pilish` session (`pilish` is declared in `doom/packages.el`). Pilish is a native Emacs frontend for Pi: one session per project directory, Markdown chat + normal Emacs prompt buffer, Evil support, and windows named `*pilish-chat:<dir>*` / `*pilish-input:<dir>*` so the working directory is visible. The session is shown in a half-height pane below the current window instead of taking over the frame.
 - Doom uses `bash` for internal shell commands and `fish` for interactive/vterm shells.
 
 ## Editing notes

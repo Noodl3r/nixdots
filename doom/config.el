@@ -94,9 +94,25 @@
       "w d" nil)
 ;; resizing
 (setq resize-mini-windows nil)
-;; The arrow thing I enjoy
-(map! :nvi "<down>" #'evil-next-visual-line
-      :nvi "<up>"   #'evil-previous-visual-line)
+;; The arrow thing I enjoy (but let vterm receive up/down for shell history).
+(defun +my/arrow-up ()
+  "Send <up> to vterm, otherwise move up a visual line."
+  (interactive)
+  (if (and (derived-mode-p 'vterm-mode)
+           (not (bound-and-true-p vterm-copy-mode)))
+      (vterm-send-key "<up>")
+    (evil-previous-visual-line)))
+
+(defun +my/arrow-down ()
+  "Send <down> to vterm, otherwise move down a visual line."
+  (interactive)
+  (if (and (derived-mode-p 'vterm-mode)
+           (not (bound-and-true-p vterm-copy-mode)))
+      (vterm-send-key "<down>")
+    (evil-next-visual-line)))
+
+(map! :nvi "<down>" #'+my/arrow-down
+      :nvi "<up>"   #'+my/arrow-up)
 (map! :ni "C-l"  #'spell-fu-goto-previous-error)
 
 ;; Patching for gcc etc.
@@ -232,45 +248,102 @@ Runs in the file's own directory, so imports relative to it resolve."
 ;; Fixing vterm stuff
 (after! vterm
   (setq vterm-shell (or (executable-find "fish") vterm-shell)
+        vterm-min-window-width 20
         vterm-keymap-exceptions
         '("C-c" "C-x" "C-u" "C-g" "C-l")))
 
-;; Pi coding agent in a project-root vterm.
-(defun +pi--display-buffer (buf)
-  "Show BUF in a clean, equal-width vertical split on the right."
-  (let ((win (get-buffer-window buf)))
-    (unless win
-      (delete-other-windows)
-      (setq win (split-window-right))
-      (set-window-buffer win buf)
-      (balance-windows))
-    (select-window win)))
+;; Pi coding agent via Pilish: native Emacs chat/input buffers, one session per
+;; project directory, Markdown rendering, Evil integration, and `pilish-toggle'.
+;; The package is declared in doom/packages.el.
+;; Size the input pane to its draft: starts at one line and grows to four.
+(after! pilish
+  (setq pilish-input-window-height 'fit
+        pilish-input-window-max-height 4))
 
-(defun +pi/open (&optional arg)
-  "Open or create a pi session in a vterm at the project root.
-With prefix ARG, start a fresh session."
-  (interactive "P")
-  (require 'vterm)
-  (let* ((root (or (doom-project-root) default-directory))
-         (pi (or (executable-find "pi") "pi"))
-         (command (if (executable-find "direnv")
-                       (format "direnv exec . %s" (shell-quote-argument pi))
-                     (shell-quote-argument pi)))
-         (buf (and (not arg) (get-buffer "*pi*"))))
-    (unless (and buf (vterm-check-proc buf))
-      (when buf (kill-buffer buf))
-      (setq buf (generate-new-buffer "*pi*"))
-      (with-current-buffer buf
-        (setq default-directory root)
-        (let ((old-vterm-shell vterm-shell))
-          (setq vterm-shell command)
-          (unwind-protect
-              (vterm-mode)
-            (setq vterm-shell old-vterm-shell)))))
-    (+pi--display-buffer buf)))
+(defvar +pi--pane-parameter '+pi-pane
+  "Window parameter marking windows created for the Pilish half split.")
+
+(defun +pi--session-buffers ()
+  "Return (CHAT . INPUT) for the current project's Pilish session, or nil."
+  (let ((chat-buf (if (derived-mode-p 'pilish-chat-mode 'pilish-input-mode)
+                       (pilish--get-chat-buffer)
+                     (car (pilish-project-buffers)))))
+    (when (buffer-live-p chat-buf)
+      (cons chat-buf
+            (buffer-local-value 'pilish--input-buffer chat-buf)))))
+
+(defun +pi--session-visible-p (chat-buf input-buf)
+  "Return non-nil when CHAT-BUF or INPUT-BUF is visible in the selected frame."
+  (or (get-buffer-window-list chat-buf nil)
+      (and (buffer-live-p input-buf)
+           (get-buffer-window-list input-buf nil))))
+
+(defun +pi--display-in-half-split (chat-buf input-buf)
+  "Show CHAT-BUF and INPUT-BUF in a half-height pane below the current window.
+The current window keeps its buffer and the top half of its height; Pilish
+splits the new bottom pane between chat and input as usual."
+  (let ((base (selected-window)))
+    ;; Each half must be tall enough for Pilish to split into chat + input.
+    (if (>= (window-total-height base)
+            (* 4 window-min-height))
+        (let ((pane (split-window-below
+                      (max window-min-height
+                           (floor (window-total-height base) 2)))))
+          (select-window pane)
+          (condition-case err
+              (progn
+                (pilish--display-buffers chat-buf input-buf)
+                (dolist (win (append
+                               (get-buffer-window-list chat-buf nil)
+                               (and (buffer-live-p input-buf)
+                                    (get-buffer-window-list input-buf nil))))
+                  (when (window-live-p win)
+                    (set-window-parameter win +pi--pane-parameter t))))
+            (error
+             (when (window-live-p pane)
+               (delete-window pane))
+             (signal (car err) (cdr err)))))
+      (pilish--display-buffers chat-buf input-buf))))
+
+(defun +pi--hide-session (chat-buf input-buf)
+  "Hide CHAT-BUF and INPUT-BUF, removing the half-split pane when we made it."
+  (dolist (buf (delq nil (list input-buf chat-buf)))
+    (when (buffer-live-p buf)
+      (dolist (win (get-buffer-window-list buf nil))
+        (when (and (window-live-p win)
+                   (window-parameter win +pi--pane-parameter))
+          (if (eq (window-deletable-p win) t)
+              (delete-window win)
+            (with-selected-window win
+              (bury-buffer)))))))
+  ;; Fall back to Pilish's own hide for windows we did not create.
+  (when (and (buffer-live-p chat-buf)
+             (+pi--session-visible-p chat-buf input-buf))
+    (with-current-buffer chat-buf
+      (pilish--hide-session-windows))))
+
+(defun +pi/toggle ()
+  "Start the current project's Pilish session, or toggle its windows.
+Pilish is shown in a half-height pane below the current window rather than
+taking over the frame."
+  (interactive)
+  (require 'pilish)
+  (let* ((session (+pi--session-buffers))
+         (chat-buf (car session))
+         (input-buf (cdr session)))
+    (cond
+     ((null chat-buf)
+      (let* ((dir (pilish--session-directory))
+             (chat-buf (pilish--setup-session dir nil))
+             (input-buf (buffer-local-value 'pilish--input-buffer chat-buf)))
+        (+pi--display-in-half-split chat-buf input-buf)))
+     ((+pi--session-visible-p chat-buf input-buf)
+      (+pi--hide-session chat-buf input-buf))
+     (t
+      (+pi--display-in-half-split chat-buf input-buf)))))
 
 (map! :leader
-      :desc "pi coding agent" "o i" #'+pi/open)
+      :desc "pi coding agent (toggle)" "o i" #'+pi/toggle)
 
 
 ;; Mode line config

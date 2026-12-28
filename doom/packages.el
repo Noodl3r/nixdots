@@ -1,3 +1,4 @@
+(package! pilish)
 (package! rainbow-delimiters)
 (package! forge)
 
