@@ -261,7 +261,7 @@ Runs in the file's own directory, so imports relative to it resolve."
         pilish-input-window-max-height 4))
 
 (defvar +pi--pane-parameter '+pi-pane
-  "Window parameter marking windows created for the Pilish half split.")
+  "Window parameter marking windows created for the Pilish side split.")
 
 (defun +pi--session-buffers ()
   "Return (CHAT . INPUT) for the current project's Pilish session, or nil."
@@ -278,17 +278,20 @@ Runs in the file's own directory, so imports relative to it resolve."
       (and (buffer-live-p input-buf)
            (get-buffer-window-list input-buf nil))))
 
-(defun +pi--display-in-half-split (chat-buf input-buf)
-  "Show CHAT-BUF and INPUT-BUF in a half-height pane below the current window.
-The current window keeps its buffer and the top half of its height; Pilish
-splits the new bottom pane between chat and input as usual."
-  (let ((base (selected-window)))
-    ;; Each half must be tall enough for Pilish to split into chat + input.
-    (if (>= (window-total-height base)
-            (* 4 window-min-height))
-        (let ((pane (split-window-below
-                      (max window-min-height
-                           (floor (window-total-height base) 2)))))
+(defun +pi--display-in-side-split (chat-buf input-buf)
+  "Show CHAT-BUF and INPUT-BUF in a half-width pane right of the current window.
+The current window keeps its buffer and the left half of its width; Pilish
+splits the new right pane between chat and input as usual."
+  (let ((base (selected-window))
+        (min-width (if (boundp 'window-min-width)
+                        (symbol-value 'window-min-width)
+                      10)))
+    ;; Each half must be wide enough for Pilish to split into chat + input.
+    (if (>= (window-total-width base)
+            (* 2 min-width))
+        (let ((pane (split-window-right
+                      (max min-width
+                           (floor (window-total-width base) 2)))))
           (select-window pane)
           (condition-case err
               (progn
@@ -306,7 +309,7 @@ splits the new bottom pane between chat and input as usual."
       (pilish--display-buffers chat-buf input-buf))))
 
 (defun +pi--hide-session (chat-buf input-buf)
-  "Hide CHAT-BUF and INPUT-BUF, removing the half-split pane when we made it."
+  "Hide CHAT-BUF and INPUT-BUF, removing the side-split pane when we made it."
   (dolist (buf (delq nil (list input-buf chat-buf)))
     (when (buffer-live-p buf)
       (dolist (win (get-buffer-window-list buf nil))
@@ -324,7 +327,7 @@ splits the new bottom pane between chat and input as usual."
 
 (defun +pi/toggle ()
   "Start the current project's Pilish session, or toggle its windows.
-Pilish is shown in a half-height pane below the current window rather than
+Pilish is shown in a half-width pane right of the current window rather than
 taking over the frame."
   (interactive)
   (require 'pilish)
@@ -336,11 +339,11 @@ taking over the frame."
       (let* ((dir (pilish--session-directory))
              (chat-buf (pilish--setup-session dir nil))
              (input-buf (buffer-local-value 'pilish--input-buffer chat-buf)))
-        (+pi--display-in-half-split chat-buf input-buf)))
+        (+pi--display-in-side-split chat-buf input-buf)))
      ((+pi--session-visible-p chat-buf input-buf)
       (+pi--hide-session chat-buf input-buf))
      (t
-      (+pi--display-in-half-split chat-buf input-buf)))))
+      (+pi--display-in-side-split chat-buf input-buf)))))
 
 (map! :leader
       :desc "pi coding agent (toggle)" "o i" #'+pi/toggle)
