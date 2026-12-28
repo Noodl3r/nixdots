@@ -20,12 +20,6 @@
           :repo "fniessen/emacs-leuven-theme")
   :pin "5cedf3c02dd33386c74ef3de3fb37ac0ddee85be")
 
-(package! modus-nordic-night-theme
-  :recipe(:host codeberg
-          :repo "ashton314/modus-nordic-night")
-  :pin "7fcb8e303a673400583953a68c22df89b9d4e087")
-
-
 (package! vulkanite-theme
   :recipe(:host github
           :repo "Meskour/vulkanite-theme-emacs")

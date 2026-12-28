@@ -49,14 +49,20 @@
 
   {
     key = "<Up>";
-    mode = ["i" "n"];
+    mode = [
+      "i"
+      "n"
+    ];
     silent = true;
     action = "<C-o>gk";
   }
 
   {
     key = "<Down>";
-    mode = ["i" "n"];
+    mode = [
+      "i"
+      "n"
+    ];
     silent = true;
     action = "<C-o>gj";
   }
@@ -119,7 +125,7 @@
 
   {
     key = "<leader>d";
-    mode = ["n"];
+    mode = [ "n" ];
     silent = true;
     lua = true;
     action = "vim.diagnostic.open_float";

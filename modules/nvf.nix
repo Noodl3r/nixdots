@@ -3,7 +3,8 @@
   pkgs,
   nixneovimplugins,
   ...
-}: {
+}:
+{
   programs.nvf = {
     enable = true;
     # Your settings need to go into the settings attribute set
@@ -22,7 +23,7 @@
       autopairs.nvim-autopairs = {
         enable = true;
         setupOpts = {
-          disable_filetype = ["TelescopePrompt"];
+          disable_filetype = [ "TelescopePrompt" ];
           fast_wrap = {
             map = "<M-e>";
             end_key = "$";

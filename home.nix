@@ -3,9 +3,10 @@
   pkgs,
   pi,
   ...
-}: {
+}:
+{
   home.packages = [
-    pi.packages.${pkgs.system}.default
+    pi.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
   imports = [
     ./home/core.nix
