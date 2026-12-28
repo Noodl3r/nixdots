@@ -60,10 +60,6 @@
 
 ;; Whitespace :
 (add-hook 'before-save-hook #'delete-trailing-whitespace)
-;; Fixing the stupid i3 problem
-;; (add-hook 'window-size-change-functions
-;;           (lambda (frame)
-;;             (redraw-frame frame)))
 
 ;; Window stuff.
 (winner-mode 1)
@@ -71,9 +67,6 @@
   (setq evil-split-window-below t
         evil-vsplit-window-right t))
 
-;; (after! evil-snipe
-;;   (add-to-list 'evil-snipe-disabled-modes 'magit-status-mode)
-;;   (add-to-list 'evil-snipe-disabled-modes 'magit-diff-mode))
 
 ;; Thing for s/S
 (after! evil-snipe

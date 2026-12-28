@@ -31,7 +31,7 @@ next_num() {
   printf '%02d' $((10#${n:-0} + 1))
 }
 
-latest_hw() { ls "$1"/*.typ 2>/dev/null | grep -E '/[0-9]+hw\.typ$' | sort -r | head -1 || true; }
+latest_hw() { ls "$1"/*.typ 2>/dev/null | grep -E '/[0-9]+hw\.typ$' | sort -Vr | head -1 || true; }
 
 scaffold() {
   local name="$1" dir
@@ -112,7 +112,7 @@ pick_hw() {
   mkdir -p "$hwdir"
 
   while true; do
-    local n new list raw key sel
+    local n new list raw key sel ans
     n=$(next_num "$hwdir")
     new="+ new (${n})"
     list=$(ls "$hwdir" 2>/dev/null | grep -E '^[0-9]+hw\.typ$' | sort -r)

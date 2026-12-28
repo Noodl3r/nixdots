@@ -37,6 +37,9 @@
     nixd
     nixfmt
     usbutils
+    isync
+    mu
+    b4
 
     # Unfree trash
     discord

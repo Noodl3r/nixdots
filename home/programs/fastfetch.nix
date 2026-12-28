@@ -6,7 +6,7 @@
         source = "nixos";
         type = "small";
       };
-      dispay.separator = ":";
+      display.separator = ":";
       modules = [
         "title"
         "separator"

@@ -55,6 +55,9 @@
        (lsp +eglot)
        (llm +)
 
+       :email
+       (mu4e +org)
+
 
        :config
        (default +bindings +smartparens))

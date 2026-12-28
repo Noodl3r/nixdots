@@ -14,8 +14,6 @@
       set -gx EDITOR nvim
       set -gx VISUAL nvim
     '';
-    #set -gx DIRENV_LOG_FORMAT ""
-
     shellAliases = {
       btw = "echo I use nixos btw";
       v = "nvim";

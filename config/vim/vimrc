@@ -39,8 +39,8 @@ function! GitAddCommit(msg) abort
 endfunction
 
 function! GitAddCommitPush(msg) abort
-	git add.
-	execute 'Git comit -m ' . shellescape(a:msg)
+	git add .
+	execute 'Git commit -m ' . shellescape(a:msg)
 	git push
 endfunction
 
