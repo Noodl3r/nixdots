@@ -3,6 +3,16 @@
 ;; Pi coding agent via Pilish: native Emacs chat/input buffers, one session per
 ;; project directory, Markdown rendering, Evil integration, and `pilish-toggle'.
 ;; The package is declared in doom/packages.el.
+
+;; Pi-managed binaries and the treg CLI live in ~/.pi/agent/bin; make them
+;; visible to Pilish sessions and Emacs shell commands too.
+(let ((pi-bin (expand-file-name "~/.pi/agent/bin")))
+  (when (file-directory-p pi-bin)
+    (add-to-list 'exec-path pi-bin)
+    (let ((path (getenv "PATH")))
+      (unless (member pi-bin (split-string path ":"))
+        (setenv "PATH" (concat pi-bin ":" path))))))
+
 ;; Size the input pane to its draft: starts at one line and grows to four.
 (after! pilish
   (setq pilish-input-window-height 'fit
