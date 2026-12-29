@@ -26,4 +26,7 @@ It can also be run standalone from that subflake:
 nix run github:Noodl3/dotfiles?dir=emacs
 ```
 
-The root flake re-exports the same module as `homeModules.emacs`.
+The root flake re-exports the same module as `homeModules.emacs`. Both flakes
+use flake-parts and `import-tree`: the root auto-imports `flake-modules/*.nix`
+and the Emacs subflake auto-imports `emacs/modules/*.nix`. Adding a new aspect
+is just dropping in a new flake-parts module file.

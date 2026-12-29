@@ -3,6 +3,8 @@
 
   inputs = {
     nixpkgs.url = "nixpkgs/nixos-26.05";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    import-tree.url = "github:denful/import-tree";
     nix-doom-emacs-unstraightened = {
       url = "github:marienz/nix-doom-emacs-unstraightened";
       inputs = {
@@ -13,45 +15,11 @@
   };
 
   outputs =
-    {
-      self,
-      nixpkgs,
-      nix-doom-emacs-unstraightened,
-      ...
-    }:
-    let
-      emacsModule = import ./module.nix {
-        inherit nix-doom-emacs-unstraightened;
-        doomDir = ./doom;
-      };
-    in
-    {
-      # Import this from another flake's home-manager configuration.
-      homeModules = {
-        default = emacsModule;
-        emacs = emacsModule;
-      };
-      homeManagerModules = self.homeModules;
-
-      # Standalone runnable Emacs/Doom builds.
-      packages = nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed (
-        system:
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-          doom = nix-doom-emacs-unstraightened.lib.doomFromPackages pkgs {
-            doomDir = ./doom;
-            doomLocalDir = "~/.local/share/nix-doom";
-            emacs = pkgs.emacs-gtk;
-            extraPackages = epkgs: [
-              epkgs.treesit-grammars.with-all-grammars
-            ];
-          };
-        in
-        {
-          default = doom.emacsWithDoom;
-          emacs = doom.emacsWithDoom;
-          doom-emacs = doom.doomEmacs;
-        }
-      );
+    inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      # Every file in ./modules is a flake-parts module and is picked up
+      # automatically. Drop in a new file to add another aspect.
+      imports = [ (inputs.import-tree ./modules) ];
+      systems = [ "x86_64-linux" ];
     };
 }

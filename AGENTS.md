@@ -9,9 +9,13 @@ home-manager, and `nvf` (Neovim). `pi` is installed via the `pi` flake input.
 - `home.nix` -- home-manager entry point; imports `home/*.nix` and `home/programs/*.nix`.
 - `home/files.nix` -- symlinks `scripts/` to `~/.local/bin` and `config/` to `~/.config` / `~/.vim`.
 - `modules/` -- Neovim (`nvf.nix`, `keymaps.nix`, `plugins.nix`, `snippets.nix`, `lua/`).
-- `emacs/` -- reusable Doom Emacs subflake (`flake.nix`, `module.nix`) with
-the Doom config in `emacs/doom/`. Importable as `homeModules.emacs` from either
-the root flake or `emacs/` (`?dir=emacs`).
+- `flake-modules/` -- flake-parts modules auto-imported by the root `flake.nix`:
+`emacs.nix` exports the Emacs Home Manager module and `hosts.nix` defines the
+NixOS hosts. Add a new `*.nix` file here to add another flake aspect.
+- `emacs/` -- reusable Doom Emacs subflake (`flake.nix`, `module.nix`,
+auto-imported `emacs/modules/`) with the Doom config in `emacs/doom/`.
+Importable as `homeModules.emacs` from either the root flake or `emacs/`
+(`?dir=emacs`).
 - `scripts/` -- personal shell scripts (symlinked into `~/.local/bin`).
 - `config/` -- static app configs symlinked by home-manager.
 
